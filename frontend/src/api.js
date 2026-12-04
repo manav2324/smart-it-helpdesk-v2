@@ -1,4 +1,7 @@
-const BASE = `http://${window.location.hostname}:5000/api`;
+const RAW = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+const BASE = RAW
+  ? (RAW.endsWith('/api') ? RAW : `${RAW}/api`)
+  : `http://${window.location.hostname}:5000/api`;
 export async function api(path, method = 'GET', body) {
   const token = localStorage.getItem('token');
   let res;
