@@ -1,7 +1,7 @@
 // Recreates ALL tables fresh + departments + demo data (run: npm.cmd run setup). Existing data is erased.
 const fs = require('fs'), bcrypt = require('bcryptjs'), mysql = require('mysql2/promise'), db = require('./db');
 (async () => {
-  const root = await mysql.createConnection({ host: process.env.DB_HOST, user: process.env.DB_USER, password: process.env.DB_PASSWORD, port: Number(process.env.DB_PORT || 3306), allowPublicKeyRetrieval: true });
+  const root = await mysql.createConnection({ host: process.env.DB_HOST, user: process.env.DB_USER, password: process.env.DB_PASSWORD, port: Number(process.env.DB_PORT || 3306), allowPublicKeyRetrieval: true ,...(process.env.DB_SSL === 'true' && { ssl: { rejectUnauthorized: false } })});
   await root.query('CREATE DATABASE IF NOT EXISTS `' + process.env.DB_NAME + '`'); await root.end();
   await db.query('SET FOREIGN_KEY_CHECKS=0');
   for (const t of ['solutions', 'topics', 'ticket_history', 'comments', 'tickets', 'categories', 'departments', 'users']) await db.query('DROP TABLE IF EXISTS ' + t);
