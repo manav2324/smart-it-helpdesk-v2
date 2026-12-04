@@ -274,6 +274,16 @@ app.patch('/api/solutions/:id', auth, only('admin', 'staff'), wrap(async (req, r
 }));
 app.post('/api/solutions/:id/like', auth, wrap(async (req, res) => { await db.query('UPDATE solutions SET likes=likes+1 WHERE id=?', [req.params.id]); res.json({ ok: true }); }));
 app.delete('/api/solutions/:id', auth, only('admin'), wrap(async (req, res) => { await db.query('DELETE FROM solutions WHERE id=?', [req.params.id]); res.json({ ok: true }); }));
+if (!process.env.VERCEL) {
+  app.listen(process.env.PORT || 5000, async () => {
+    console.log('Server running on port ' + (process.env.PORT || 5000));
+    try { await db.query('SELECT 1'); console.log('MySQL connected OK'); }
+    catch (e) { console.log('\n!! MySQL connection FAILED: ' + e.message + '\n!! Open backend/.env and ...'); }
+  });
+  }
+
+module.exports = app;
+
 app.listen(process.env.PORT || 5000, async () => {
   console.log('Server running on port ' + (process.env.PORT || 5000));
   try { await db.query('SELECT 1'); console.log('MySQL connected OK'); }
